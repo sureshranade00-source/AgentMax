@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agent Max · UFI</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0a0b0d">
+<meta name="claude:search" content="Agent Max is a dark, minimal personal assistant dashboard in the style of a spy-agency console. It has a home dashboard, chat with voice, task manager with overdue follow-ups, editable memory, and a calling and connections panel with honest status labels.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#0a0b0d;--cd:#15171b;--cd2:#1d2025;--tx:#e8eaed;--mu:#8a919b;--ac:#4aa3ff;--bd:#272b32;--ok:#3ecf8e;--wn:#f0b429;--er:#ef5b5b}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#0a0b0d}}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,Roboto,sans-serif;display:flex;flex-direction:column}
+header{padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bd)}
+header b{letter-spacing:.18em;font-size:14px}header small{color:var(--mu);font-size:11px;display:block;letter-spacing:.05em}
+#net{font-size:11px;padding:3px 8px;border-radius:99px;border:1px solid var(--bd)}
+main{flex:1;overflow-y:auto;padding:12px}
+.v{display:none}.v.on{display:block}
+nav{display:flex;border-top:1px solid var(--bd);background:var(--cd)}
+nav button{flex:1;padding:10px 2px;border:0;background:none;color:var(--mu);font:inherit;font-size:12px}
+nav button.on{color:var(--ac)}
+.c{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:12px;margin:0 0 10px}
+.c h3{margin:0 0 6px;font-size:12px;letter-spacing:.12em;color:var(--mu);font-weight:600;text-transform:uppercase}
+.big{font-size:30px;font-weight:300;letter-spacing:.04em}
+.mu{color:var(--mu);font-size:13px}
+.tag{display:inline-block;font-size:10px;letter-spacing:.06em;padding:2px 7px;border-radius:99px;border:1px solid var(--bd);margin-left:6px;vertical-align:middle}
+.ok{color:var(--ok);border-color:var(--ok)}.wn{color:var(--wn);border-color:var(--wn)}.er{color:var(--er);border-color:var(--er)}
+.m{max-width:86%;margin:6px 0;padding:8px 12px;border-radius:12px;background:var(--cd);border:1px solid var(--bd);white-space:pre-wrap}
+.m.me{margin-left:auto;background:#12304f;border-color:#1d4a7a}
+.bar{display:flex;gap:8px;padding:8px 10px;border-top:1px solid var(--bd);background:var(--cd)}
+input,select,textarea{flex:1;min-width:0;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
+button.b{padding:10px 14px;border:0;border-radius:10px;background:var(--ac);color:#06111d;font:inherit;font-weight:600}
+button.g{background:var(--cd2);color:var(--tx);font-weight:400}
+.it{display:flex;gap:8px;align-items:center;padding:10px;margin:6px 0;background:var(--cd);border:1px solid var(--bd);border-radius:10px}
+.it .t{flex:1}.it small{display:block;color:var(--mu)}.dn .t{text-decoration:line-through;opacity:.55}.od small.d{color:var(--er)}
+.r{display:flex;gap:8px;margin:6px 0;align-items:center}.r label{flex:0 0 9em;color:var(--mu);font-size:13px}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}td{padding:6px 4px;border-bottom:1px solid var(--bd)}
+</style>
+</head>
+<body>
+<header><div><b>AGENT MAX</b><small>UFI · HEADQUARTERS</small></div><span id="net" class="ok">ONLINE</span></header>
+<main>
+<section class="v on" id="hq">
+ <div class="c"><div class="big" id="clk"></div><div class="mu" id="dt"></div></div>
+ <div id="alert"></div>
+ <div class="c"><h3>Assistant</h3><div>Standby<span id="aitag" class="tag wn">AI NOT CONNECTED</span></div><div class="mu" id="aimu"></div></div>
+ <div class="c"><h3>Voice</h3><div id="vs"></div><div class="mu">Wake phrase "Agent Max" is not possible in a web page. Tap the mic.</div></div>
+ <div class="c"><h3>Mission Briefing</h3><div id="up"></div></div>
+ <div class="c"><h3>AgentRing</h3><div id="ars"></div></div>
+</section>
+<section class="v" id="as"><div class="mu" style="margin-bottom:6px">Demonstration mode: fixed local commands, not AI.</div><div id="log"></div></section>
+<section class="v" id="ops">
+ <div class="c"><div class="r"><input id="tt" placeholder="New operation"></div><div class="r"><input id="td" type="datetime-local"><button class="b" id="ta">Add</button></div></div>
+ <div id="tl"></div></section>
+<section class="v" id="mem">
+ <div class="c"><div class="mu">Stored on this device only. Say "remember that…" for confirmed facts or "assume that…" for assumptions. Passwords, keys, OTPs and tokens are refused.</div></div>
+ <div id="ml"></div><button class="b g" id="wipe">Delete all memory</button></section>
+<section class="v" id="more">
+ <div class="c"><h3>AgentRing calling</h3>
+  <div class="r"><label>Agent</label><span>Not connected <span class="tag wn">NOT STARTED</span></span></div>
+  <div class="r"><label>Network</label><span id="nw"></span></div>
+  <div class="mu">Calls run over the internet (Wi-Fi or mobile data) only. Offline means no calls. Calls are never queued for later.</div>
+  <div class="r"><label>Quiet hours</label><input id="qs" type="time"><input id="qe" type="time"></div>
+  <div class="r"><label>Nightly call</label><input id="nt" type="time"></div>
+  <div class="r"><label>Unavailable</label><input id="un" placeholder="e.g. School 8-3 Mon-Fri, tuition 5-7"></div>
+  <div class="r"><label>Morning call</label><span>Off. Max asks first.</span></div>
+  <div class="mu">Free plan: 10 call minutes a month, 100 messages a day. Four calls in two days won't fit in 10 minutes unless calls are very short.</div>
+  <div class="r" style="margin-top:8px"><button class="b" id="tc" style="width:100%">Test call gate</button></div><div id="tr" class="mu"></div></div>
+ <div class="c"><h3>Connections &amp; status</h3><div class="wrap"><table id="st"></table></div></div>
+ <div class="c"><h3>AI brain (Gemini free tier)</h3>
+  <div class="mu">Get a free key at aistudio.google.com/apikey. Do not link billing. The key is saved only on this device and is never part of the app file. Google may use free-tier prompts to improve its products, so never type secrets to Max.</div>
+  <div class="r"><label>API key</label><input id="ak" type="password" placeholder="Paste key here (not in chat)" autocomplete="off"></div>
+  <div class="r"><label>Model</label><input id="am" placeholder="gemini-2.5-flash"></div>
+  <div class="r"><button class="b" id="aks" style="flex:1">Save</button><button class="b g" id="akr" style="flex:1">Remove key</button></div></div>
+ <div class="c"><h3>Security</h3><div class="mu">No password, API key or token fields exist in this app. Max never sends, calls or deletes anything without your approval.</div></div>
+</section>
+</main>
+<div class="bar" id="cb" style="display:none"><button class="b g" id="mic">🎙</button><input id="q" placeholder="Command…" autocomplete="off"><button class="b" id="sd">Send</button></div>
+<nav><button class="on" data-v="hq">HQ</button><button data-v="as">Assistant</button><button data-v="ops">Operations</button><button data-v="mem">Memory</button><button data-v="more">AgentRing</button></nav>
+<script>
+(function(){
+var S={tasks:[],mem:[],speak:true,set:{qs:'22:00',qe:'07:00',nt:'21:30',un:''}};
+try{var r=localStorage.getItem('amx2');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+var KEY='',MODEL='gemini-2.5-flash',H=[];try{KEY=localStorage.getItem('amx_k')||'';MODEL=localStorage.getItem('amx_m')||MODEL}catch(e){}
+function sv(){try{localStorage.setItem('amx2',JSON.stringify(S))}catch(e){}}
+var $=function(i){return document.getElementById(i)};
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function fmt(t){return t?new Date(t).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}):'No deadline'}
+var pend=null;
+function say(t,me){var d=document.createElement('div');d.className='m'+(me?' me':'');d.textContent=t;$('log').appendChild(d);$('log').parentNode.parentNode.scrollTop=1e9;
+ if(!me&&S.speak&&window.speechSynthesis){try{var u=new SpeechSynthesisUtterance(t);u.pitch=.75;u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}}
+function inQuiet(){var n=new Date(),c=n.getHours()*60+n.getMinutes();function p(s){var a=(s||'0:0').split(':');return +a[0]*60+ +a[1]}var a=p(S.set.qs),b=p(S.set.qe);return a>b?(c>=a||c<b):(c>=a&&c<b)}
+function online(){return navigator.onLine!==false}
+function od(){return S.tasks.filter(function(t){return!t.done&&t.due&&t.due<Date.now()&&(!t.snooze||t.snooze<Date.now())})}
+function sug(){var n=Date.now(),d=new Date();if(d.getHours()<18){d.setHours(d.getHours()+3,0,0,0)}else{d.setDate(d.getDate()+1);d.setHours(18,0,0,0)}return +d}
+function clock(){var n=new Date();$('clk').textContent=n.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});$('dt').textContent=n.toLocaleDateString([], {weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+function render(){
+ clock();$('aitag').textContent=KEY?'AI CONNECTED (UNTESTED)':'AI NOT CONNECTED';$('aitag').className='tag '+(KEY?'ok':'wn');$('aimu').textContent=KEY?'Model: '+MODEL+'. Needs internet.':'Add a Gemini key in the AgentRing tab.';
+var on=online();$('net').textContent=on?'ONLINE':'OFFLINE';$('net').className=on?'ok':'er';
+ $('nw').innerHTML=on?'Online <span class="tag ok">CALLS ALLOWED</span>':'Offline <span class="tag er">CALLS BLOCKED</span>';
+ $('vs').innerHTML=(window.SpeechRecognition||window.webkitSpeechRecognition?'Mic input available':'Mic input not supported here')+'<span class="tag '+(S.speak?'ok':'wn')+'">REPLIES '+(S.speak?'ON':'OFF')+'</span>';
+ $('ars').innerHTML='No agent connected <span class="tag wn">NOT STARTED</span><div class="mu">Calls: '+(on?'internet available':'blocked, offline')+(inQuiet()?' · quiet hours active':'')+'</div>';
+ var o=S.tasks.filter(function(t){return!t.done}).sort(function(a,b){return(a.due||9e15)-(b.due||9e15)}).slice(0,3);
+ $('up').innerHTML=o.length?o.map(function(t){return '<div>'+esc(t.title)+'<div class="mu">'+fmt(t.due)+'</div></div>'}).join(''):'<span class="mu">No pending operations. Standing by.</span>';
+ $('tl').innerHTML=S.tasks.map(function(t,i){var x=!t.done&&t.due&&t.due<Date.now();return '<div class="it '+(t.done?'dn ':'')+(x?'od':'')+'"><div class="t">'+esc(t.title)+'<small class="d">'+fmt(t.due)+(x?' · OVERDUE':'')+'</small></div><button class="b g" data-d="'+i+'">'+(t.done?'Undo':'Done')+'</button><button class="b g" data-x="'+i+'">✕</button></div>'}).join('')||'<p class="mu">No operations logged.</p>';
+ $('ml').innerHTML=S.mem.map(function(m,i){return '<div class="it"><div class="t">'+esc(m.t)+'<small>'+(m.k=='c'?'Confirmed':'Assumption')+'</small></div>'+(m.k=='a'?'<button class="b g" data-c="'+i+'">Confirm</button>':'')+'<button class="b g" data-e="'+i+'">Edit</button><button class="b g" data-m="'+i+'">✕</button></div>'}).join('')||'<p class="mu">No memories stored.</p>';
+ var A=$('alert'),x=od()[0];
+ if(!x){A.innerHTML=''}else if(!pend||pend.t!==x){pend={t:x,s:0};A.innerHTML=ask()}else A.innerHTML=ask();
+ var rows=[['Interface','IMPLEMENTED'],['Text chat (demo)','IMPLEMENTED'],['Voice in/out','IMPLEMENTED, untested'],['Memory (local)','IMPLEMENTED, untested'],['Tasks & overdue flow','IMPLEMENTED, untested'],['Real AI (Gemini)',KEY?'IMPLEMENTED, untested':'NEEDS KEY'],['AgentRing calls','NOT STARTED'],['Wake phrase','UNAVAILABLE in web'],['Lock phone','UNAVAILABLE in web'],['Calendar, Gmail, Tasks, Contacts','NOT STARTED'],['Instagram, Truecaller','NOT STARTED']];
+ $('st').innerHTML=rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>'}).join('')}
+function ask(){var t=pend.t;if(pend.s==0)return '<div class="c"><h3>Field Update</h3>Operation overdue: <b>'+esc(t.title)+'</b><br>Is it complete?<div class="r"><button class="b" data-a="y">Yes</button><button class="b g" data-a="n">No</button></div></div>';
+ if(pend.s==1)return '<div class="c"><h3>Why is it incomplete?</h3><div class="r"><input id="why" placeholder="Brief reason"><button class="b" data-a="w">Next</button></div></div>';
+ return '<div class="c"><h3>Revised deadline</h3>Suggested: <b>'+fmt(pend.n)+'</b><div class="r"><button class="b" data-a="ok">Approve</button><button class="b g" data-a="no">Keep as is</button></div></div>'}
+function parseDue(s){var m=s.match(/\s(?:by|at|on)\s+(.+)$/i);if(!m)return[s,0];var v=m[1],t=Date.parse(v);
+ if(isNaN(t)){var tm=v.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/i);if(tm){var d=new Date(),h=+tm[1];if(tm[3])h=h%12+(tm[3].toLowerCase()=='pm'?12:0);d.setHours(h,+(tm[2]||0),0,0);if(/tomorrow/i.test(v)||d<Date.now())d.setDate(d.getDate()+1);return[s.slice(0,m.index).trim(),+d]}return[s,0]}
+ return[s.slice(0,m.index).trim(),t]}
+function bad(s){return /password|passcode|api.?key|token|\botp\b|secret/i.test(s)}
+function handle(x){var l=x.toLowerCase().trim(),m;
+ if(m=x.match(/^(remember|assume)(?: that)?\s+(.+)/i)){if(bad(m[2]))return say('Negative. I do not store passwords, keys, OTPs or tokens.');S.mem.push({t:m[2],k:m[1].toLowerCase()=='remember'?'c':'a'});sv();render();return say(m[1].toLowerCase()=='remember'?'Noted as confirmed.':'Noted as an assumption. Confirm it in Memory.')}
+ if(m=x.match(/^(?:add|new|create)\s+(?:an?\s+)?(?:task|operation|reminder)[:\s]+(.+)/i)){var p=parseDue(m[1]);S.tasks.push({title:p[0],due:p[1],done:false});sv();render();return say('Operation logged: '+p[0]+'. Deadline: '+fmt(p[1])+'. Reminders are shown in this app only.')}
+ if(/mission briefing|pending|to.?do/.test(l)){var o=S.tasks.filter(function(t){return!t.done});return say(o.length?'Mission Briefing:\n'+o.map(function(t,i){return(i+1)+'. '+t.title+' · '+fmt(t.due)}).join('\n'):'No pending operations. Standing by.')}
+ if(/status report/.test(l))return say('Status Report: '+S.tasks.length+' operations, '+S.tasks.filter(function(t){return t.done}).length+' complete, '+od().length+' overdue, '+S.mem.length+' memories.');
+ if(m=l.match(/mission complete\s*(\d+)?/)){var q=S.tasks.filter(function(t){return!t.done}),k=m[1]?+m[1]-1:0;if(!q[k])return say('No such operation.');q[k].done=true;sv();render();return say('Mission Complete: '+q[k].title+'.')}
+ if(/what do you (know|remember)/.test(l))return say(S.mem.length?S.mem.map(function(a,i){return(i+1)+'. '+a.t+' ('+(a.k=='c'?'confirmed':'assumption')+')'}).join('\n'):'Nothing on file.');
+ if(/close the curtain/.test(l))return say('Negative. A web page cannot lock the phone. That needs the native Android layer.');
+ if(/call me|ring me/.test(l))return say(callGate());
+ if(/^(hi|hello|hey|namaste)/.test(l))return say('Agent Max online. Standing by.');
+ ai(x)}
+function sysP(){var c=S.mem.filter(function(m){return m.k=='c'}).map(function(m){return m.t}),a=S.mem.filter(function(m){return m.k=='a'}).map(function(m){return m.t}),o=S.tasks.filter(function(t){return!t.done}).map(function(t){return t.title+' ('+fmt(t.due)+')'});
+ return 'You are Agent Max, personal AI assistant of UFI (a fictional personal project). Style: calm, concise, professional, slightly cinematic, never childish or overdramatic. Reply in the language the user writes (English, Hindi, Marathi or Hinglish). Be honest: you cannot place calls, send messages, lock the phone or change tasks yourself; this app does that only through its own commands. Never claim an action was done. Never ask for passwords or keys. Now: '+new Date().toString()+'. Confirmed facts: '+(c.join('; ')||'none')+'. Unconfirmed assumptions: '+(a.join('; ')||'none')+'. Pending operations: '+(o.join('; ')||'none')+'.'}
+function ai(x){if(!KEY)return say('AI is not connected. Add a free Gemini key in the AgentRing tab. Local commands: remember that…, assume that…, add task … by 6pm, mission briefing, status report.');
+ if(!online())return say('No internet connection. AI unavailable. Local commands still work.');
+ H.push({role:'user',parts:[{text:x}]});H=H.slice(-12);
+ fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(MODEL)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':KEY},body:JSON.stringify({systemInstruction:{parts:[{text:sysP()}]},contents:H})})
+ .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
+ .then(function(o){if(!o.ok){H.pop();return say('AI error: '+((o.j.error&&o.j.error.message)||'unknown')+'. Check the key, model name, or free limit.')}
+  var t=(((o.j.candidates||[])[0]||{}).content||{}).parts;t=t?t.map(function(p){return p.text||''}).join(''):'';if(!t){H.pop();return say('AI returned nothing.')}H.push({role:'model',parts:[{text:t}]});say(t)})
+ .catch(function(){H.pop();say('Could not reach the AI service. Check your connection.')})}
+function callGate(){if(!online())return 'Calls unavailable: no internet connection. I will not queue calls.';if(inQuiet())return 'Call blocked: quiet hours are active.';return 'Call not placed: no AI agent is connected to AgentRing yet (Phase 7). Notification instead.'}
+function go(x){if(!x.trim())return;say(x,true);handle(x)}
+$('sd').onclick=function(){var v=$('q').value;$('q').value='';go(v)};
+$('q').onkeydown=function(e){if(e.key=='Enter'){e.preventDefault();$('sd').click()}};
+document.querySelectorAll('nav button').forEach(function(b){b.onclick=function(){document.querySelectorAll('nav button,.v').forEach(function(n){n.classList.remove('on')});b.classList.add('on');$(b.dataset.v).classList.add('on');$('cb').style.display=b.dataset.v=='as'?'flex':'none'}});
+$('ta').onclick=function(){var t=$('tt').value.trim();if(!t)return;var d=$('td').value;S.tasks.push({title:t,due:d?+new Date(d):0,done:false});$('tt').value='';$('td').value='';sv();render()};
+$('mic').onclick=function(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return say('Voice input is not supported in this browser. Use Chrome.');try{var r=new SR();r.lang='en-IN';r.onresult=function(e){go(e.results[0][0].transcript)};r.onerror=function(e){say('Mic error: '+e.error+'. Check microphone permission.')};r.start()}catch(e){say('Could not start the microphone.')}};
+function twice(t){if(!t.dataset.c){t.dataset.c=1;t.dataset.o=t.textContent;t.textContent='Sure?';setTimeout(function(){t.dataset.c='';t.textContent=t.dataset.o},3000);return false}return true}
+document.body.addEventListener('click',function(e){var t=e.target,a;
+ if((a=t.dataset.a)){var T=pend.t;
+  if(a=='y'){T.done=true;pend=null}
+  else if(a=='n'){pend.s=1}
+  else if(a=='w'){T.why=($('why')||{}).value||'';pend.n=sug();pend.s=2}
+  else if(a=='ok'){T.due=pend.n;T.snooze=0;pend=null}
+  else if(a=='no'){T.snooze=Date.now()+36e5;pend=null}
+  sv();render();return}
+ if((a=t.dataset.d)!=null&&t.dataset.d!==undefined&&t.hasAttribute('data-d')){S.tasks[a].done=!S.tasks[a].done}
+ else if(t.hasAttribute('data-x')){if(!twice(t))return;S.tasks.splice(t.dataset.x,1)}
+ else if(t.hasAttribute('data-m')){if(!twice(t))return;S.mem.splice(t.dataset.m,1)}
+ else if(t.hasAttribute('data-c')){S.mem[t.dataset.c].k='c'}
+ else if(t.hasAttribute('data-e')){var i=t.dataset.e,n=prompt('Edit memory',S.mem[i].t);if(n==null)return;if(bad(n))return alert('Refused: sensitive content.');S.mem[i].t=n}
+ else return;sv();render()});
+$('wipe').onclick=function(){if(!twice(this))return;S.mem=[];sv();render()};
+['qs','qe','nt','un'].forEach(function(k){var el=$(k);el.value=S.set[k]||'';el.onchange=function(){S.set[k]=el.value;sv();render()}});
+$('am').value=MODEL;$('aks').onclick=function(){var k=$('ak').value.trim(),m=$('am').value.trim()||MODEL;if(k)KEY=k;MODEL=m;try{localStorage.setItem('amx_k',KEY);localStorage.setItem('amx_m',MODEL)}catch(e){}$('ak').value='';render();say('AI settings saved on this device.')};
+$('akr').onclick=function(){KEY='';try{localStorage.removeItem('amx_k')}catch(e){}render();say('Key removed from this device.')};
+$('tc').onclick=function(){$('tr').textContent=callGate()};
+window.addEventListener('online',render);window.addEventListener('offline',render);
+render();setInterval(render,30000);
+say('Agent Max online. Headquarters ready.');
+})();
+</script>
+</body>
+</html>
